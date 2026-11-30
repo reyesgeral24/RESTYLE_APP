@@ -9,6 +9,7 @@ import android.widget.Toast
 import java.util.Locale
 import java.io.IOException
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -58,7 +59,34 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
                 searchCity(city)
             }
         }
+
+        binding.navHome.setOnClickListener {
+            startActivity(Intent(this, MarketplaceActivity::class.java))
+            finish()
+        }
+
+        binding.navSell.setOnClickListener {
+            startActivity(Intent(this, SellActivity::class.java))
+            finish()
+        }
+
+        binding.navMap.setOnClickListener {
+            // User is already on the map page
+        }
+
+        binding.navSaved.setOnClickListener {
+            startActivity(Intent(this, SavedActivity::class.java))
+            finish()
+        }
+
+        binding.navProfile.setOnClickListener {
+            startActivity(Intent(this, ProfileActivity::class.java))
+            finish()
+        }
     }
+
+    // Implementing bottom navigation bar functionality
+
 
     //function to check if the user has granted their location permission
     private fun checkLocationPermission() {
