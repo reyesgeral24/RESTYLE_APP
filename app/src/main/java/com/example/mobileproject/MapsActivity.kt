@@ -42,9 +42,26 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
     override fun onMapReady(googleMap: GoogleMap) {
         mMap = googleMap
 
-        // Add a marker in Sydney and move the camera
-        val sydney = LatLng(-34.0, 151.0)
-        mMap.addMarker(MarkerOptions().position(sydney).title("Marker in Sydney"))
-        mMap.moveCamera(CameraUpdateFactory.newLatLng(sydney))
+        //adding markers throughout gta and move the camera
+        val oshawa = LatLng(43.8971, -78.8658)
+        val whitby = LatLng(43.8975, -78.9429)
+        val ajax = LatLng(43.8509, -79.0204)
+        val pickering = LatLng(43.8384, -79.0867)
+        val toronto = LatLng(43.6532, -79.3832)
+
+        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(pickering, 9.5f))
+
+        //temporary markers for each city
+        mMap.addMarker(MarkerOptions().position(oshawa).title("Oshawa").snippet("5 listings available"))
+
+        mMap.addMarker(MarkerOptions().position(whitby).title("Whitby").snippet("8 listings available"))
+
+        mMap.addMarker(MarkerOptions().position(ajax).title("Ajax").snippet("13 listings available"))
+
+        mMap.addMarker(MarkerOptions().position(pickering).title("Pickering").snippet("21 listings available"))
+
+        mMap.addMarker(MarkerOptions().position(toronto).title("Toronto").snippet("52 listings available"))
+
+
     }
 }
