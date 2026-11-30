@@ -1,8 +1,18 @@
+
 package com.example.mobileproject
 
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
+import android.location.Geocoder
+import android.widget.Toast
+import java.util.Locale
+import java.io.IOException
+import android.Manifest
+import android.content.pm.PackageManager
+import androidx.core.app.ActivityCompat
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationServices
 
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -17,6 +27,10 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
     private lateinit var mMap: GoogleMap
     private lateinit var binding: ActivityMapsBinding
 
+    //retrieving device's location
+    private lateinit var fusedLocationClient: FusedLocationProviderClient
+    private val locationPermissionCode = 100
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -24,21 +38,212 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         binding = ActivityMapsBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        //initializing the fused location provider
+        fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
+
         // Obtain the SupportMapFragment and get notified when the map is ready to be used.
         val mapFragment = supportFragmentManager
             .findFragmentById(R.id.map) as SupportMapFragment
         mapFragment.getMapAsync(this)
+
+        //city search button logic
+        binding.btnSearchCity.setOnClickListener {
+            val city = binding.etCity.text.toString().trim()
+
+            if (city.isBlank()) {
+                Toast.makeText(this, "Please enter a city", Toast.LENGTH_SHORT).show()
+            } else if (!::mMap.isInitialized) {
+                Toast.makeText(this, "Map is loading...", Toast.LENGTH_SHORT).show()
+            } else {
+                searchCity(city)
+            }
+        }
     }
 
-    /**
-     * Manipulates the map once available.
-     * This callback is triggered when the map is ready to be used.
-     * This is where we can add markers or lines, add listeners or move the camera. In this case,
-     * we just add a marker near Sydney, Australia.
-     * If Google Play services is not installed on the device, the user will be prompted to install
-     * it inside the SupportMapFragment. This method will only be triggered once the user has
-     * installed Google Play services and returned to the app.
-     */
+    //function to check if the user has granted their location permission
+    private fun checkLocationPermission() {
+        if (ActivityCompat.checkSelfPermission(
+                this, Manifest.permission.ACCESS_FINE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED ||
+            ActivityCompat.checkSelfPermission(
+                this, Manifest.permission.ACCESS_COARSE_LOCATION
+            ) == PackageManager.PERMISSION_GRANTED
+        ) {
+            getUserLocation()
+
+        } else {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ),
+                locationPermissionCode
+            )
+        }
+    }
+
+    //handling the user's response to the location permission request
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(
+            requestCode, permissions, grantResults
+        )
+
+        if (requestCode == locationPermissionCode) {
+            if (grantResults.any { it == PackageManager.PERMISSION_GRANTED }) {
+                getUserLocation()
+            } else {
+                Toast.makeText(
+                    this, "Location permission denied", Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    //retrieving the user's device location
+    private fun getUserLocation() {
+
+        //checking location permissions before accessing the device's location
+        if (ActivityCompat.checkSelfPermission(
+                this, Manifest.permission.ACCESS_FINE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED &&
+            ActivityCompat.checkSelfPermission(
+                this, Manifest.permission.ACCESS_COARSE_LOCATION
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            return
+        }
+
+        //retrieving the device's last known location
+        fusedLocationClient.lastLocation.addOnSuccessListener { location ->
+
+            if (location != null && !isFinishing && !isDestroyed) {
+
+                val latitude = location.latitude
+                val longitude = location.longitude
+                val userPosition = LatLng(latitude, longitude)
+
+                //centering camera over the user's location
+                mMap.animateCamera(
+                    CameraUpdateFactory.newLatLngZoom(userPosition, 12f)
+                )
+
+                //identifying the user's current city
+                reverseGeocode(latitude, longitude)
+
+            } else if (!isFinishing && !isDestroyed) {
+                Toast.makeText(
+                    this, "Unable to retrieve location", Toast.LENGTH_SHORT
+                ).show()
+            }
+
+        }.addOnFailureListener {
+            if (!isFinishing && !isDestroyed) {
+                Toast.makeText(
+                    this, "Location retrieval failed", Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
+
+    //converting the user's coordinates into a city name
+    @Suppress("DEPRECATION")
+    private fun reverseGeocode(latitude: Double, longitude: Double) {
+
+        val geocoder = Geocoder(this, Locale.getDefault())
+
+        Thread {
+            try {
+                val addressList = geocoder.getFromLocation(
+                    latitude, longitude, 1
+                )
+
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        if (!addressList.isNullOrEmpty()) {
+
+                            val address = addressList[0]
+                            val city = address.locality
+                            val province = address.adminArea
+
+                            //displaying the user's current city
+                            if (!city.isNullOrBlank()) {
+                                binding.etCity.setText(city)
+
+                                Toast.makeText(
+                                    this,
+                                    "Current location: $city, ${province.orEmpty()}",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        }
+                    }
+                }
+
+            } catch (e: IOException) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        Toast.makeText(
+                            this,
+                            "Unable to identify current city",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+        }.start()
+    }
+
+    //converting user city into latitude and longitude values
+    @Suppress("DEPRECATION")
+    private fun searchCity(city: String) {
+        val geocoder = Geocoder(this, Locale.getDefault())
+
+        Thread {
+            try {
+                val locationList = geocoder.getFromLocationName(
+                    "$city, Ontario, Canada", 1
+                )
+
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        if (!locationList.isNullOrEmpty()) {
+
+                            val location = locationList[0]
+                            val latitude = location.latitude
+                            val longitude = location.longitude
+                            val position = LatLng(latitude, longitude)
+
+                            //centering camera over city
+                            mMap.animateCamera(
+                                CameraUpdateFactory.newLatLngZoom(position, 12f)
+                            )
+
+                        } else {
+                            Toast.makeText(
+                                this, "Unable to locate city", Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                }
+
+            } catch (e: IOException) {
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        Toast.makeText(
+                            this, "Cannot search for city", Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+        }.start()
+    }
+
+    //manipulating the map once it is available
     override fun onMapReady(googleMap: GoogleMap) {
         mMap = googleMap
 
@@ -49,19 +254,37 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         val pickering = LatLng(43.8384, -79.0867)
         val toronto = LatLng(43.6532, -79.3832)
 
-        mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(pickering, 9.5f))
+        mMap.moveCamera(
+            CameraUpdateFactory.newLatLngZoom(pickering, 9.5f)
+        )
 
         //temporary markers for each city
-        mMap.addMarker(MarkerOptions().position(oshawa).title("Oshawa").snippet("5 listings available"))
+        mMap.addMarker(
+            MarkerOptions().position(oshawa)
+                .title("Oshawa").snippet("5 listings available")
+        )
 
-        mMap.addMarker(MarkerOptions().position(whitby).title("Whitby").snippet("8 listings available"))
+        mMap.addMarker(
+            MarkerOptions().position(whitby)
+                .title("Whitby").snippet("8 listings available")
+        )
 
-        mMap.addMarker(MarkerOptions().position(ajax).title("Ajax").snippet("13 listings available"))
+        mMap.addMarker(
+            MarkerOptions().position(ajax)
+                .title("Ajax").snippet("13 listings available")
+        )
 
-        mMap.addMarker(MarkerOptions().position(pickering).title("Pickering").snippet("21 listings available"))
+        mMap.addMarker(
+            MarkerOptions().position(pickering)
+                .title("Pickering").snippet("21 listings available")
+        )
 
-        mMap.addMarker(MarkerOptions().position(toronto).title("Toronto").snippet("52 listings available"))
+        mMap.addMarker(
+            MarkerOptions().position(toronto)
+                .title("Toronto").snippet("52 listings available")
+        )
 
-
+        //checking location permissions when the map opens
+        checkLocationPermission()
     }
 }
