@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">RESTYLE</string>
+    <string name="title_activity_maps">MapsActivity</string>
+    <string name="product_video">Product styling video with narration</string>
+    <string name="play_product_video">Play styling video</string>
+    <string name="pause_product_video">Pause video</string>
+    <string name="resume_product_video">Resume video</string>
+    <string name="replay_product_video">Replay video</string>
+    <string name="product_video_error">Could not play this video.</string>
+    <string name="take_listing_photo">Take Photo</string>
+    <string name="record_listing_video">Record Video</string>
+    <string name="sell_capture_unavailable">Could not open the camera.</string>
+    <string name="sell_capture_empty">The camera did not save a capture. Try again.</string>
+    <string name="brand_tagline">Great pieces deserve a second life.</string>
+    <string name="add_to_favorites">Add to favorites</string>
+    <string name="remove_from_favorites">Remove from favorites</string>
+    <string name="restyle_login_email">Email address</string>
+    <string name="restyle_login_password">Password</string>
+    <string name="restyle_login_action">Sign in</string>
+    <string name="restyle_signup_action">Create an account</string>
+    <string name="remove_listing_photo">Remove photo</string>
+    <string name="sell_choose_photo">Choose Photo</string>
+    <string name="sell_choose_video">Choose Video</string>
+    <string name="replace_listing_photo">Replace Photo</string>
+    <string name="replace_listing_video">Replace Video</string>
+    <string name="chat_title">Messages</string>
+    <string name="chat_seller_unavailable">This item has no seller to contact.</string>
+</resources>

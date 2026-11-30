@@ -1,0 +1,268 @@
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F8F5EF">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingEnd="20dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/app_name"
+                android:textColor="#29251F"
+                android:textSize="27sp"
+                android:fontFamily="serif"
+                android:letterSpacing="0.10"/>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/brand_tagline"
+                android:textColor="#9C7B3E"
+                android:textSize="10sp"
+                android:letterSpacing="0.08"/>
+
+        </LinearLayout>
+
+        <ImageButton
+            android:id="@+id/headerFavorites"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:scaleType="center"
+            android:src="@drawable/ic_nf_heart"
+            android:contentDescription="Favorites"/>
+
+        <ImageButton
+            android:id="@+id/headerCart"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:scaleType="center"
+            android:src="@drawable/ic_nf_cart"
+            android:contentDescription="Shopping cart"/>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="#EEE6D6"
+        android:padding="16dp"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Find your next favorite piece."
+            android:textColor="#29251F"
+            android:textSize="17sp"
+            android:textStyle="bold"/>
+
+        <EditText
+            android:id="@+id/searchEditText"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:background="#FFFFFF"
+            android:paddingStart="14dp"
+            android:paddingEnd="14dp"
+            android:hint="Search clothes, colors, styles..."
+            android:singleLine="true"
+            android:inputType="text"
+            android:textColor="#29251F"
+            android:textColorHint="#83796B"
+            android:textSize="14sp"/>
+
+    </LinearLayout>
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp">
+
+            <Button
+                android:id="@+id/filterAll"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:text="All"
+                android:textAllCaps="false"
+                android:backgroundTint="#B89B5E"
+                android:textColor="#29251F"/>
+
+            <Button
+                android:id="@+id/filterTops"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:text="Tops"
+                android:textAllCaps="false"
+                android:backgroundTint="#EEE6D6"
+                android:textColor="#29251F"/>
+
+            <Button
+                android:id="@+id/filterBottoms"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:text="Bottoms"
+                android:textAllCaps="false"
+                android:backgroundTint="#EEE6D6"
+                android:textColor="#29251F"/>
+
+            <Button
+                android:id="@+id/filterOuterwear"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:text="Outerwear"
+                android:textAllCaps="false"
+                android:backgroundTint="#EEE6D6"
+                android:textColor="#29251F"/>
+
+            <Button
+                android:id="@+id/filterAccessories"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:text="Accessories"
+                android:textAllCaps="false"
+                android:backgroundTint="#EEE6D6"
+                android:textColor="#29251F"/>
+
+            <Button
+                android:id="@+id/filterDresses"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:text="Dresses"
+                android:textAllCaps="false"
+                android:backgroundTint="#EEE6D6"
+                android:textColor="#29251F"/>
+
+            <Button
+                android:id="@+id/filterShoes"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:layout_marginStart="8dp"
+                android:text="Shoes"
+                android:textAllCaps="false"
+                android:backgroundTint="#EEE6D6"
+                android:textColor="#29251F"/>
+
+        </LinearLayout>
+
+    </HorizontalScrollView>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="10dp"
+        android:text="Discover pieces"
+        android:textColor="#29251F"
+        android:textSize="21sp"
+        android:textStyle="bold"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/clothingRecyclerView"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="12dp"
+        android:clipToPadding="false"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp"
+        android:background="#FFFFFF">
+
+        <TextView
+            android:id="@+id/navHome"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Home"
+            android:textColor="#9C7B3E"
+            android:textStyle="bold"
+            android:textSize="13sp"/>
+
+        <TextView
+            android:id="@+id/navSell"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Sell"
+            android:textColor="#655C4F"
+            android:textSize="13sp"/>
+
+        <!-- map tab added to navigation bar -->
+        <TextView
+            android:id="@+id/navMap"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Map"
+            android:textColor="#655C4F"
+            android:textSize="13sp" />
+
+        <TextView
+            android:id="@+id/navSaved"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Saved"
+            android:textColor="#655C4F"
+            android:textSize="13sp"/>
+
+        <TextView
+            android:id="@+id/navProfile"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:text="Profile"
+            android:textColor="#655C4F"
+            android:textSize="13sp"/>
+
+    </LinearLayout>
+
+</LinearLayout>

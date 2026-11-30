@@ -1,0 +1,40 @@
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.DS_Store
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+
+# Private configuration
+local.properties
+google-services.json
+secrets.properties
+keystore.properties
+.env
+.env.*
+*.jks
+*.keystore
+*.pem
+*.key
+*service-account*.json
+*firebase-adminsdk*.json
+
+# Build files
+.gradle/
+**/build/
+*.apk
+*.aab
+.kotlin/
+
+# Android Studio
+.idea/
+*.iml
