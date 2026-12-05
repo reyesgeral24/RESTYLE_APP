@@ -51,6 +51,7 @@ class MainActivity : AppCompatActivity() {
              //Confirming user email and password match with registered user in Firebase
              //Adding toast validations
              else{
+                 // Wait for Firebase Authentication to confirm sign-in before opening the marketplace.
                  authentication.signInWithEmailAndPassword(userEmail, userPassword).addOnCompleteListener(this) { task ->
                      if (task.isSuccessful){
                          Toast.makeText(this, "Successful Login", Toast.LENGTH_SHORT).show()

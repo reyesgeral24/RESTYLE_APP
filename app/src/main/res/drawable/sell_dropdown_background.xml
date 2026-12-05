@@ -1,0 +1,14 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="#EEE6D6" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+    <item
+        android:drawable="@drawable/sell_dropdown_chevron"
+        android:width="20dp"
+        android:height="20dp"
+        android:end="12dp"
+        android:gravity="end|center_vertical" />
+</layer-list>

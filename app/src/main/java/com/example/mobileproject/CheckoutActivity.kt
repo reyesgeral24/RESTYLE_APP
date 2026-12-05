@@ -29,6 +29,7 @@ class CheckoutActivity : AppCompatActivity() {
     private var checkoutEntries =
         emptyList<MarketplaceAccount.CartEntry>()
 
+    // Set up checkout and load the items for Buy Now or the shopping bag.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_checkout)
@@ -109,12 +110,14 @@ class CheckoutActivity : AppCompatActivity() {
         }
     }
 
+    // Convert density-independent spacing to pixels for the order summary.
     private fun dp(value: Int): Int {
         return (
                 value * resources.displayMetrics.density
                 ).toInt()
     }
 
+    // Show the selected items, their quantities, and the order subtotal.
     private fun displayOrder() {
         itemsContainer.removeAllViews()
 
@@ -205,6 +208,7 @@ class CheckoutActivity : AppCompatActivity() {
         }
     }
 
+    // Validate contact details, then save a purchase request without processing payment.
     private fun confirmRequest() {
 
         if (checkoutEntries.isEmpty()) {

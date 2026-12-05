@@ -68,11 +68,27 @@ service cloud.firestore {
     }
     match /clothing/{listingId} {
       allow read: if request.auth != null;
+      allow update: if request.auth != null
+        && resource.data.sellerUid == request.auth.uid
+        && resource.data.get('removed', false) == false
+        && (
+          (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['removed'])
+            && request.resource.data.removed == true)
+          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'price', 'description'])
+            && request.resource.data.name is string
+            && request.resource.data.name.size() > 0
+            && request.resource.data.name.size() <= 200
+            && request.resource.data.price is number
+            && request.resource.data.price > 0
+            && request.resource.data.price <= 1000000
+            && request.resource.data.description is string
+            && request.resource.data.description.size() <= 5000)
+        );
       allow create: if request.auth != null
         && request.resource.data.sellerUid == request.auth.uid
         && request.resource.data.keys().hasOnly([
           'name', 'price', 'size', 'category', 'color', 'condition',
-          'style', 'description', 'sellerUid', 'seller', 'image', 'videoPath', 'createdAt'
+          'style', 'description', 'sellerUid', 'seller', 'image', 'videoPath', 'createdAt', 'city'
         ])
         && request.resource.data.name is string
         && request.resource.data.name.size() > 0
@@ -89,6 +105,7 @@ service cloud.firestore {
         && request.resource.data.description.size() <= 5000
         && request.resource.data.seller is string
         && request.resource.data.image is string
+        && request.resource.data.city in ['Oshawa', 'Whitby', 'Ajax', 'Pickering', 'Toronto']
         && (!('videoPath' in request.resource.data)
           || (request.resource.data.videoPath is string
             && request.resource.data.videoPath == 'listing-videos/' + request.auth.uid + '/' + listingId))

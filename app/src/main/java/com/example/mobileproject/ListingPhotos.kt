@@ -15,6 +15,7 @@ import java.util.concurrent.Executors
 internal val photoWorker = Executors.newSingleThreadExecutor()
 private val listingImagePattern = Regex("listing-images/[^/]+/[^/]+")
 
+// Display a listing photo and use the fallback image when needed.
 internal fun ImageView.showListingPhoto(path: String?, fallback: Int) {
     val request = Any()
     tag = request
@@ -53,6 +54,7 @@ private const val maxPhotoBytes = 96 * 1024
 private const val maxEncodedPhotoLength = maxPhotoBytes * 4 / 3
 private const val photoEdge = 640
 
+// Resize and encode the selected photo before including it in the listing document.
 internal fun encodeListingPhoto(resolver: ContentResolver, uri: Uri): String {
     val bitmap = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
         ImageDecoder.decodeBitmap(ImageDecoder.createSource(resolver, uri)) { decoder, info, _ ->
@@ -73,6 +75,23 @@ internal fun encodeListingPhoto(resolver: ContentResolver, uri: Uri): String {
             ?: error("Cannot open selected photo")
     }
 
+    return encodeListingBitmap(bitmap)
+}
+
+// Decode a catalog image at a reduced size before encoding it for import.
+internal fun encodeBundledListingPhoto(resources: android.content.res.Resources, resourceId: Int): String {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeResource(resources, resourceId, bounds)
+    var sample = 1
+    while (maxOf(bounds.outWidth, bounds.outHeight) / sample > photoEdge) sample *= 2
+    val options = BitmapFactory.Options().apply { inSampleSize = sample }
+    val bitmap = BitmapFactory.decodeResource(resources, resourceId, options)
+        ?: error("Cannot open bundled listing photo")
+    return encodeListingBitmap(bitmap)
+}
+
+// Try lower JPEG quality until the photo fits the size limit, then encode it as Base64.
+private fun encodeListingBitmap(bitmap: Bitmap): String {
     try {
         val output = ByteArrayOutputStream()
         for (quality in listOf(82, 65, 45, 25, 10)) {

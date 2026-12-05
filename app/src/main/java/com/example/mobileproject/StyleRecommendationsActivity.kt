@@ -1,6 +1,6 @@
 package com.example.mobileproject
 
-import android.content.Intent
+import  android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 
 class StyleRecommendationsActivity : AppCompatActivity() {
 
+    // Read the selected item and set up Style This Item.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_style_recommendations)
@@ -39,20 +40,27 @@ class StyleRecommendationsActivity : AppCompatActivity() {
         val isCognacAccessory = selectedCategory.equals("Accessories", ignoreCase = true) &&
             selectedColor.trim().equals("Cognac", ignoreCase = true)
 
+        // Score each item based on how its color goes with the selected item.
         fun paletteRank(item: ClothingItem): Int {
             return cognacPalette.indexOfFirst { it.equals(item.color.trim(), ignoreCase = true) }
                 .takeIf { it >= 0 } ?: cognacPalette.size
         }
 
+        // Choose and rank listings that could go with the selected item.
         fun recommendations(products: List<ClothingItem>): List<ClothingItem> {
             val compatible = products.filter { item ->
+                // Skip the item the user already opened.
                 item.id != selectedId &&
+                    // Suggest pieces from a different category.
                     !item.category.equals(selectedCategory, ignoreCase = true) &&
+                    // Match the same style, or allow an accessory from a different category.
                     (item.style.equals(selectedStyle, ignoreCase = true) ||
                         item.category.equals("Accessories", ignoreCase = true)) &&
+                    // For a cognac accessory, only allow shoes in the four palette colors.
                     (!isCognacAccessory || !item.category.equals("Shoes", ignoreCase = true) ||
                         paletteRank(item) < cognacPalette.size)
             }
+            // For a cognac accessory, show cream, beige, white, and black first, in that order.
             return if (isCognacAccessory) compatible.sortedBy(::paletteRank) else compatible
         }
 
@@ -92,6 +100,7 @@ class StyleRecommendationsActivity : AppCompatActivity() {
 
         recyclerView.adapter = adapter
         val emptyText = findViewById<TextView>(R.id.emptyRecommendationsText)
+        // Show the suggested items in the product grid.
         fun show(products: List<ClothingItem>) {
             val matches = recommendations(products)
             adapter.updateItems(matches)
@@ -101,7 +110,7 @@ class StyleRecommendationsActivity : AppCompatActivity() {
         show(MarketplaceListings.sampleProducts)
         MarketplaceListings.loadCatalog().addOnCompleteListener(this) { task ->
             if (task.isSuccessful) {
-                show(MarketplaceListings.sampleProducts + task.result)
+                show((task.result + MarketplaceListings.sampleProducts).distinctBy { it.id })
             } else {
                 android.widget.Toast.makeText(this, "Could not load published listings.", android.widget.Toast.LENGTH_SHORT).show()
             }

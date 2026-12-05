@@ -23,6 +23,7 @@ class CartActivity : AppCompatActivity() {
     private lateinit var summary: LinearLayout
     private lateinit var checkoutButton: Button
 
+    // Connect the shopping bag controls to navigation and cart actions.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_cart)
@@ -50,17 +51,20 @@ class CartActivity : AppCompatActivity() {
         }
     }
 
+    // Reload the bag when the user returns to this screen.
     override fun onResume() {
         super.onResume()
         loadCart()
     }
 
+    // Convert density-independent spacing to pixels for views built in code.
     private fun dp(value: Int): Int {
         return (value * resources.displayMetrics.density).toInt()
     }
 
     private var entries = emptyList<MarketplaceAccount.CartEntry>()
 
+    // Load the signed-in user's cart and show an error if the request fails.
     private fun loadCart() {
         MarketplaceAccount.loadCart().addOnCompleteListener(this) { task ->
             if (task.isSuccessful) {
@@ -72,6 +76,7 @@ class CartActivity : AppCompatActivity() {
         }
     }
 
+    // Wait for a cart change to finish, then reload the bag.
     private fun updateCart(task: Task<Void>) {
         task.addOnCompleteListener(this) { result ->
             if (!result.isSuccessful) Toast.makeText(this, "Could not update your bag.", Toast.LENGTH_SHORT).show()
@@ -79,6 +84,7 @@ class CartActivity : AppCompatActivity() {
         }
     }
 
+    // Rebuild the item rows and subtotal from the current cart entries.
     private fun displayCart() {
         itemsContainer.removeAllViews()
 

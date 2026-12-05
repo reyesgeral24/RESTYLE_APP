@@ -61,6 +61,19 @@
             android:textColorHint="#83796B"/>
 
         <EditText
+            android:id="@+id/sellSellerName"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:background="#EEE6D6"
+            android:padding="14dp"
+            android:hint="Seller name"
+            android:inputType="textPersonName|textCapWords"
+            android:maxLength="80"
+            android:textColor="#29251F"
+            android:textColorHint="#83796B"/>
+
+        <EditText
             android:id="@+id/sellPrice"
             android:layout_width="match_parent"
             android:layout_height="52dp"
@@ -84,32 +97,78 @@
             android:textColor="#29251F"
             android:textColorHint="#83796B"/>
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:labelFor="@id/sellCategory"
+            android:text="@string/sell_label_category"
+            android:textColor="#655C4F"
+            android:textSize="13sp"
+            android:textStyle="bold" />
         <Spinner
             android:id="@+id/sellCategory"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="12dp"
-            android:background="#EEE6D6"
+            android:layout_marginTop="5dp"
+            android:background="@drawable/sell_dropdown_background"
             android:paddingStart="12dp"
-            android:paddingEnd="12dp"/>
+            android:paddingEnd="44dp"/>
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:labelFor="@id/sellCondition"
+            android:text="@string/sell_label_condition"
+            android:textColor="#655C4F"
+            android:textSize="13sp"
+            android:textStyle="bold" />
         <Spinner
             android:id="@+id/sellCondition"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="12dp"
-            android:background="#EEE6D6"
+            android:layout_marginTop="5dp"
+            android:background="@drawable/sell_dropdown_background"
             android:paddingStart="12dp"
-            android:paddingEnd="12dp"/>
+            android:paddingEnd="44dp"/>
 
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:labelFor="@id/sellStyle"
+            android:text="@string/sell_label_style"
+            android:textColor="#655C4F"
+            android:textSize="13sp"
+            android:textStyle="bold" />
         <Spinner
             android:id="@+id/sellStyle"
             android:layout_width="match_parent"
             android:layout_height="52dp"
-            android:layout_marginTop="12dp"
-            android:background="#EEE6D6"
+            android:layout_marginTop="5dp"
+            android:background="@drawable/sell_dropdown_background"
             android:paddingStart="12dp"
-            android:paddingEnd="12dp"/>
+            android:paddingEnd="44dp"/>
+
+        <!-- City selection for the listing location -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:labelFor="@id/sellCity"
+            android:text="@string/sell_label_city"
+            android:textColor="#655C4F"
+            android:textSize="13sp"
+            android:textStyle="bold" />
+        <Spinner
+            android:id="@+id/sellCity"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="5dp"
+            android:background="@drawable/sell_dropdown_background"
+            android:paddingStart="12dp"
+            android:paddingEnd="44dp"/>
 
         <EditText
             android:id="@+id/sellDescription"

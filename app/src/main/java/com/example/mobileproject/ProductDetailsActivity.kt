@@ -26,6 +26,7 @@ class ProductDetailsActivity : AppCompatActivity() {
     private lateinit var product: ClothingItem
     private lateinit var favoriteButton: ImageButton
 
+    // Read the selected item's details and connect its buttons.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_product_details)
@@ -64,8 +65,14 @@ class ProductDetailsActivity : AppCompatActivity() {
 
         val demoVideo = product.id == "demo-beige-heels"
         val videoPath = product.videoPath
-        if (demoVideo || videoPath == "listing-videos/${product.sellerUid}/${product.id}") {
-            setupProductVideo(videoPath)
+        val signedInUid = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser?.uid
+        val localVideo = if (signedInUid != null && signedInUid == product.sellerUid) {
+            LocalListingVideos(applicationContext).use { it.find(product.id, signedInUid) }
+        } else {
+            null
+        }
+        if (localVideo != null || demoVideo || videoPath == "listing-videos/${product.sellerUid}/${product.id}") {
+            setupProductVideo(videoPath, localVideo)
         }
 
         findViewById<TextView>(R.id.detailName).text =
@@ -184,6 +191,7 @@ class ProductDetailsActivity : AppCompatActivity() {
             }
     }
 
+    // Refresh whether the item is saved when the user returns.
     override fun onResume() {
         super.onResume()
 
@@ -194,6 +202,7 @@ class ProductDetailsActivity : AppCompatActivity() {
 
     private var isFavorite = false
 
+    // Check whether the current user has saved this listing.
     private fun refreshFavorite() {
         MarketplaceAccount.isFavorite(this, product.id).addOnCompleteListener(this) { task ->
             favoriteButton.isEnabled = task.isSuccessful
@@ -204,6 +213,7 @@ class ProductDetailsActivity : AppCompatActivity() {
         }
     }
 
+    // Show the heart state for this listing.
     private fun updateFavoriteButton() {
         favoriteButton.setImageResource(
             if (isFavorite) R.drawable.ic_nf_heart_filled else R.drawable.ic_nf_heart
@@ -213,7 +223,8 @@ class ProductDetailsActivity : AppCompatActivity() {
         )
     }
 
-    private fun setupProductVideo(videoPath: String?) {
+    // Let the user switch between the photo and video and play the clip with its sound.
+    private fun setupProductVideo(videoPath: String?, localVideo: Uri?) {
         val image = findViewById<ImageView>(R.id.detailImage)
         val video = findViewById<VideoView>(R.id.detailVideo)
         val button = findViewById<Button>(R.id.detailVideoButton)
@@ -223,6 +234,7 @@ class ProductDetailsActivity : AppCompatActivity() {
         var showingVideo = false
         var videoRequest = 0
 
+        // Pause the video and switch back to the listing photo.
         fun showPhoto() {
             videoRequest++
             showingVideo = false
@@ -235,6 +247,7 @@ class ProductDetailsActivity : AppCompatActivity() {
             page.text = "Video  ›"
         }
 
+        // Show the video player and its controls.
         fun showVideo() {
             showingVideo = true
             image.visibility = View.GONE
@@ -295,6 +308,7 @@ class ProductDetailsActivity : AppCompatActivity() {
         button.setOnClickListener {
             when {
                 !videoRequested -> {
+                    // Open the video from the given URI and start playback.
                     fun startVideo(uri: Uri) {
                         videoRequested = true
                         video.setVideoURI(uri)
@@ -302,7 +316,9 @@ class ProductDetailsActivity : AppCompatActivity() {
                         button.setText(R.string.pause_product_video)
                     }
 
-                    if (videoPath == null) {
+                    if (localVideo != null) {
+                        startVideo(localVideo)
+                    } else if (videoPath == null) {
                         startVideo(Uri.parse("android.resource://$packageName/${R.raw.demo_sandals_style}"))
                     } else {
                         val request = ++videoRequest
@@ -333,6 +349,7 @@ class ProductDetailsActivity : AppCompatActivity() {
         }
     }
 
+    // Pause the clip when the user leaves the screen.
     override fun onPause() {
         val video = productVideo
         if (videoRequested && !videoEnded && video != null) {
@@ -342,6 +359,7 @@ class ProductDetailsActivity : AppCompatActivity() {
         super.onPause()
     }
 
+    // Stop playback and release the video player.
     override fun onDestroy() {
         productVideo?.stopPlayback()
         super.onDestroy()

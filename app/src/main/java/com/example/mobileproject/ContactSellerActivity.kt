@@ -32,6 +32,7 @@ class ContactSellerActivity : AppCompatActivity() {
     private var messageListener: ListenerRegistration? = null
     private var conversationExists = false
 
+    // Set up the conversation screen with the listing and seller information.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_contact_seller)
@@ -110,6 +111,7 @@ class ContactSellerActivity : AppCompatActivity() {
         findViewById<View>(R.id.chatUnavailableNotice).visibility = View.VISIBLE
     }
 
+    // Resume observing messages once an existing conversation is available.
     override fun onStart() {
         super.onStart()
         val reference = conversation ?: return
@@ -125,12 +127,14 @@ class ContactSellerActivity : AppCompatActivity() {
         }
     }
 
+    // Detach the Firestore listener when the conversation screen leaves the foreground.
     override fun onStop() {
         messageListener?.remove()
         messageListener = null
         super.onStop()
     }
 
+    // Listen for the latest messages and render them in timestamp order.
     private fun observeMessages(reference: DocumentReference) {
         if (messageListener != null) return
         messageListener = reference.collection("messages").orderBy("createdAt").limitToLast(100)
@@ -148,6 +152,7 @@ class ContactSellerActivity : AppCompatActivity() {
             }
     }
 
+    // Find or create the conversation before sending the first message.
     private fun sendMessage(
         reference: DocumentReference,
         senderUid: String,
@@ -156,6 +161,7 @@ class ContactSellerActivity : AppCompatActivity() {
         body: String
     ) {
         sendButton.isEnabled = false
+        // Write the message with its sender UID and a Firestore timestamp.
         fun sendToConversation() {
             conversationExists = true
             observeMessages(reference)
@@ -198,17 +204,20 @@ class ContactSellerActivity : AppCompatActivity() {
         }
     }
 
+    // Re-enable Send and let the user know they can retry.
     private fun showSendFailure() {
         sendButton.isEnabled = true
         Toast.makeText(this, "Could not send your message. Try again.", Toast.LENGTH_SHORT).show()
     }
 
+    // Convert density-independent spacing to pixels for message bubbles.
     private fun dp(value: Int): Int {
         return (
                 value * resources.displayMetrics.density
                 ).toInt()
     }
 
+    // Add a message bubble styled and aligned according to who sent it.
     private fun addMessage(
         message: String,
         isMine: Boolean

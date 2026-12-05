@@ -25,4 +25,8 @@
     <string name="replace_listing_video">Replace Video</string>
     <string name="chat_title">Messages</string>
     <string name="chat_seller_unavailable">This item has no seller to contact.</string>
+    <string name="sell_label_category">Category</string>
+    <string name="sell_label_condition">Condition</string>
+    <string name="sell_label_style">Style</string>
+    <string name="sell_label_city">City</string>
 </resources>

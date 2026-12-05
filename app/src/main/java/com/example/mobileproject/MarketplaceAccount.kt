@@ -14,13 +14,14 @@ object MarketplaceAccount {
 
     private val database get() = FirebaseFirestore.getInstance()
     private val uid get() = FirebaseAuth.getInstance().currentUser?.uid
+    // Use the signed-in user's ID to find their records in Firestore.
     private fun userCollection(name: String, operation: (CollectionReference) -> Task<Void>): Task<Void> {
         val owner = uid ?: return Tasks.forException(IllegalStateException("Sign in required"))
         return operation(database.collection("users").document(owner).collection(name))
     }
 
     private fun usesLocalFavorite(context: Context, id: String): Boolean =
-        context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 &&
+        uid == null && context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0 &&
             MarketplaceListings.sampleProducts.any { it.id == id }
 
     private fun demoFavorites(context: Context) =
@@ -31,6 +32,7 @@ object MarketplaceAccount {
             usesLocalFavorite(context, it.id) && demoFavorites(context).getBoolean(it.id, false)
         }
 
+    // Read the saved item IDs, then load the matching listings.
     fun loadFavorites(context: Context): Task<List<ClothingItem>> {
         val owner = uid ?: return Tasks.forResult(localFavorites(context))
         return database.collection("users").document(owner).collection("favorites").get()
@@ -51,17 +53,20 @@ object MarketplaceAccount {
             .onSuccessTask { Tasks.forResult(it.exists()) }
     }
 
+    // Save the item when the heart is selected or remove it when it is cleared.
     fun setFavorite(context: Context, id: String, saved: Boolean): Task<Void> {
         if (usesLocalFavorite(context, id)) {
             demoFavorites(context).edit().putBoolean(id, saved).apply()
             return Tasks.forResult(null)
         }
         return userCollection("favorites") { collection ->
+            // Use the listing ID as the document ID so each account has one entry per listing.
             val document = collection.document(id)
             if (saved) document.set(mapOf("savedAt" to FieldValue.serverTimestamp())) else document.delete()
         }
     }
 
+    // Load the items in the shopping bag and their quantities.
     fun loadCart(): Task<List<CartEntry>> {
         val owner = uid ?: return Tasks.forResult(emptyList())
         return database.collection("users").document(owner).collection("cart").get()
@@ -77,8 +82,10 @@ object MarketplaceAccount {
             }
     }
 
+    // Read and update the quantity together so changes do not overwrite each other.
     fun changeQuantity(id: String, change: Int): Task<Void> = userCollection("cart") { collection ->
         val document = collection.document(id)
+        // Read and update the cart quantity in the same Firestore transaction.
         database.runTransaction<Void> { transaction ->
             val current = transaction.get(document).getLong("quantity") ?: 0L
             val next = (current + change).coerceAtMost(99L)
@@ -88,8 +95,10 @@ object MarketplaceAccount {
         }
     }
 
+    // Delete this item from the user's shopping bag.
     fun removeFromCart(id: String): Task<Void> = userCollection("cart") { it.document(id).delete() }
 
+    // Save a purchase request. For bag checkout, update the bag in the same transaction.
     fun requestPurchase(
         entries: List<CartEntry>,
         buyerName: String,

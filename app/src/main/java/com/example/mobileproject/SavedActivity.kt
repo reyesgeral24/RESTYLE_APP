@@ -16,6 +16,7 @@ class SavedActivity : AppCompatActivity() {
     private lateinit var savedCount: TextView
     private lateinit var emptyText: TextView
 
+    // Set up the Saved screen and its navigation.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_saved)
@@ -38,6 +39,7 @@ class SavedActivity : AppCompatActivity() {
             }
     }
 
+    // Reload the saved items when the user returns.
     override fun onResume() {
         super.onResume()
         displaySavedItems(MarketplaceAccount.localFavorites(this))
@@ -47,6 +49,7 @@ class SavedActivity : AppCompatActivity() {
         }
     }
 
+    // Show saved items in the grid and open the selected item's full details.
     private fun displaySavedItems(items: List<ClothingItem>) {
 
         savedCount.text =

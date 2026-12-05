@@ -1,4 +1,3 @@
-
 package com.example.mobileproject
 
 import com.google.firebase.auth.FirebaseAuth
@@ -16,7 +15,6 @@ import android.widget.ImageView
 import android.provider.OpenableColumns
 import android.widget.MediaController
 import android.widget.VideoView
-import com.google.firebase.storage.StorageException
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import android.widget.ArrayAdapter
@@ -40,6 +38,7 @@ class SellActivity : AppCompatActivity() {
     private lateinit var preview: ImageView
 
     // The picker grants access only to the selected media item.
+    // The Android media picker returns a URI for the selected file.
     private val photoPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) {
             photoUri = uri
@@ -47,16 +46,19 @@ class SellActivity : AppCompatActivity() {
         }
     }
 
+    // VIDEO: When you choose a video, Android gives RESTYLE a reference so it can open the clip and show a preview.
     private val videoPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         if (uri != null) selectVideo(uri)
     }
 
+    // PHOTO CAPTURE: When the camera finishes, check the saved photo and show it on the form.
     private val takePhoto = registerForActivityResult(ActivityResultContracts.TakePicture()) { saved ->
         val uri = finishCapture(saved) ?: return@registerForActivityResult
         photoUri = uri
         showPhoto()
     }
 
+    // VIDEO CAPTURE: Ask the camera to record a clip and pass the result to selectVideo.
     private val recordVideo = registerForActivityResult(
         object : ActivityResultContracts.CaptureVideo() {
             override fun createIntent(context: Context, input: Uri): Intent =
@@ -69,6 +71,7 @@ class SellActivity : AppCompatActivity() {
         selectVideo(uri)
     }
 
+    // CAPTURE RESULT: Discard cancelled or empty captures and return the URI of a valid file.
     private fun finishCapture(saved: Boolean): Uri? {
         val uri = pendingCapture ?: return null
         pendingCapture = null
@@ -80,6 +83,7 @@ class SellActivity : AppCompatActivity() {
         return uri
     }
 
+    // CAMERA OUTPUT: Prepare a temporary file and give the camera a URI to save the capture.
     private fun launchCapture(suffix: String, launcher: ActivityResultLauncher<Uri>) {
         try {
             val folder = File(cacheDir, "sell-capture")
@@ -94,6 +98,7 @@ class SellActivity : AppCompatActivity() {
         }
     }
 
+    // VIDEO VALIDATION: Accept an MP4 up to 25 MB, then start its preview.
     private fun selectVideo(uri: Uri) {
         if (contentResolver.getType(uri) != "video/mp4" || (mediaSize(uri) ?: Long.MAX_VALUE) > maxVideoBytes) {
             Toast.makeText(this, "Choose an MP4 video up to 25 MB.", Toast.LENGTH_LONG).show()
@@ -103,12 +108,14 @@ class SellActivity : AppCompatActivity() {
         showVideo(play = true)
     }
 
+    // Ask Android for the size of the selected file.
     private fun mediaSize(uri: Uri): Long? = runCatching {
         contentResolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use {
             if (it.moveToFirst() && !it.isNull(0)) it.getLong(0) else null
         }
     }.getOrNull()
 
+    // VIDEO PLAYBACK: Load the clip into VideoView. Play it or show the first frame.
     private fun showVideo(play: Boolean) {
         videoPreview.stopPlayback()
         val uri = videoUri
@@ -116,21 +123,25 @@ class SellActivity : AppCompatActivity() {
         removeVideo.visibility = videoPreview.visibility
         chooseVideo.setText(if (uri == null) R.string.sell_choose_video else R.string.replace_listing_video)
         if (uri != null) {
+            // AUDIO: When you play the preview, you hear the sound that comes with the video.
             videoPreview.setVideoURI(uri)
             if (play) videoPreview.start() else videoPreview.seekTo(1)
         }
     }
 
+    // LIFECYCLE: Pause the preview when Sell leaves the foreground.
     override fun onPause() {
         videoPreview.pause()
         super.onPause()
     }
 
+    // LIFECYCLE: Stop playback and release the video player when Sell closes.
     override fun onDestroy() {
         videoPreview.stopPlayback()
         super.onDestroy()
     }
 
+    // PHOTO PREVIEW: Show the selected photo and update the photo buttons.
     private fun showPhoto() {
         preview.setImageURI(photoUri)
         preview.visibility = if (photoUri == null) View.GONE else View.VISIBLE
@@ -138,6 +149,7 @@ class SellActivity : AppCompatActivity() {
         choosePhoto.setText(if (photoUri == null) R.string.sell_choose_photo else R.string.replace_listing_photo)
     }
 
+    // SCREEN STATE: Keep the media references if Android recreates the screen.
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("pendingCapture", pendingCapture?.toString())
         outState.putString("videoUri", videoUri?.toString())
@@ -147,15 +159,23 @@ class SellActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // UI: This opens the Sell screen, where you enter the item details and add photos or videos.
         setContentView(R.layout.activity_sell)
         pendingCapture = savedInstanceState?.getString("pendingCapture")?.let(Uri::parse)
+
+
         val takePhotoButton = findViewById<Button>(R.id.sellTakePhoto)
         val recordVideoButton = findViewById<Button>(R.id.sellRecordVideo)
+        // CAMERA / SENSORS: Take Photo opens the camera. The image sensor captures a still photo.
         takePhotoButton.setOnClickListener { launchCapture(".jpg", takePhoto) }
+
+        // VIDEO / SENSORS: Record Video uses the same image sensor. The microphone captures sound.
         recordVideoButton.setOnClickListener { launchCapture(".mp4", recordVideo) }
         choosePhoto = findViewById(R.id.sellChoosePhoto)
         chooseVideo = findViewById(R.id.sellChooseVideo)
         removePhoto = findViewById(R.id.sellRemovePhoto)
+
+        // REMOVE PHOTO: Clear the selected photo and refresh the preview.
         removePhoto.setOnClickListener {
             photoUri = null
             showPhoto()
@@ -174,13 +194,19 @@ class SellActivity : AppCompatActivity() {
         }
         videoUri = savedInstanceState?.getString("videoUri")?.let(Uri::parse)
         showVideo(play = false)
+
+        // CHOOSE VIDEO: Open the Android picker to select a clip that already exists.
         chooseVideo.setOnClickListener {
             videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
         }
+
+        // REMOVE VIDEO: Clear the selected clip and hide the player.
         removeVideo.setOnClickListener {
             videoUri = null
             showVideo(play = false)
         }
+
+        // CHOOSE PHOTO: Open the Android picker for images.
         choosePhoto.setOnClickListener {
             photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
@@ -206,6 +232,9 @@ class SellActivity : AppCompatActivity() {
         val styleSpinner =
             findViewById<Spinner>(R.id.sellStyle)
 
+        val citySpinner = findViewById<Spinner>(R.id.sellCity)
+
+        // Fill a drop-down with the choices available for that field.
         fun setupSpinner(
             spinner: Spinner,
             options: List<String>
@@ -255,12 +284,28 @@ class SellActivity : AppCompatActivity() {
             )
         )
 
+        setupSpinner(
+            citySpinner,
+            listOf(
+                "Select a city",
+                "Oshawa",
+                "Whitby",
+                "Ajax",
+                "Pickering",
+                "Toronto"
+            )
+        )
+
         findViewById<TextView>(R.id.sellBackButton)
             .setOnClickListener {
                 finish()
             }
 
+        val sellerNameInput = findViewById<EditText>(R.id.sellSellerName)
+        sellerNameInput.setText(FirebaseAuth.getInstance().currentUser?.displayName.orEmpty())
+
         val publishButton = findViewById<Button>(R.id.publishItemButton)
+        // PUBLISH ITEM: Read the form, validate it, and send the listing for saving.
         publishButton.setOnClickListener {
 
             val name = nameInput.text.toString().trim()
@@ -269,6 +314,7 @@ class SellActivity : AppCompatActivity() {
             val description =
                 descriptionInput.text.toString().trim()
 
+            // Validate the listing before starting file operations or a Firestore write.
             val price = priceText.toDoubleOrNull()
 
             if (
@@ -288,9 +334,25 @@ class SellActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            // AUTHENTICATION: Require a signed-in account and use its UID as the seller ID.
             val user = FirebaseAuth.getInstance().currentUser
             if (user == null) {
                 Toast.makeText(this, "Sign in to publish an item", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val sellerName = sellerNameInput.text.toString().trim()
+            if (sellerName.isBlank()) {
+                sellerNameInput.error = "Enter the seller name to show on this listing."
+                sellerNameInput.requestFocus()
+                return@setOnClickListener
+            }
+
+            // CITY: Use the city selected on the form as the listing location.
+            val city = citySpinner.selectedItem.toString()
+
+            if (city == "Select a city") {
+                Toast.makeText(this, "Please select a city", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
@@ -299,6 +361,7 @@ class SellActivity : AppCompatActivity() {
             val style = styleSpinner.selectedItem.toString()
             val video = videoUri
             val photo = photoUri
+            // Prevent a second submission while the current publication is in progress.
             publishButton.isEnabled = false
             choosePhoto.isEnabled = false
             chooseVideo.isEnabled = false
@@ -307,7 +370,9 @@ class SellActivity : AppCompatActivity() {
             removePhoto.isEnabled = false
             removeVideo.isEnabled = false
             val publishLabel = publishButton.text
-            publishButton.text = if (video == null) "Publishing..." else "Uploading video..."
+            publishButton.text = if (video == null) "Publishing..." else "Saving video and publishing..."
+
+            // SUBMISSION RESULT: Re-enable the controls when the save finishes or fails.
             fun restoreButtons() {
                 publishButton.isEnabled = true
                 choosePhoto.isEnabled = true
@@ -320,7 +385,11 @@ class SellActivity : AppCompatActivity() {
             }
 
             fun publish(image: String) {
+                
+                // DATABASE: Pass the listing details and media to MarketplaceListings.publish.
+                // That function saves the listing and photo in Firestore and any video locally.
                 MarketplaceListings.publish(
+                    context = this,
                     name = name,
                     price = price,
                     size = size,
@@ -329,20 +398,22 @@ class SellActivity : AppCompatActivity() {
                     style = style,
                     description = description,
                     sellerUid = user.uid,
-                    sellerName = user.displayName?.takeIf { it.isNotBlank() } ?: "RESTYLE seller",
+                    sellerName = sellerName,
                     image = image,
-                    video = video
+                    video = video,
+                    city = city
                 ).addOnCompleteListener(this) { task ->
                     restoreButtons()
                     if (task.isSuccessful) {
                         Toast.makeText(this, "$name published successfully!", Toast.LENGTH_SHORT).show()
                         finish()
                     } else {
-                        val message = if (task.exception is StorageException) {
-                            "Could not upload the video. Check Firebase Storage access and try again."
-                        } else {
+                        val message = if (video == null) {
                             "Could not publish. Check your connection and try again."
+                        } else {
+                            "Could not save the video or publish. Check device space and your connection."
                         }
+
                         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
                     }
                 }
@@ -351,6 +422,7 @@ class SellActivity : AppCompatActivity() {
             if (photo == null) {
                 publish("")
             } else {
+                // Encode the photo off the UI thread, then return to the UI thread to continue publishing.
                 photoWorker.execute {
                     val image = runCatching { encodeListingPhoto(contentResolver, photo) }.getOrNull()
                     runOnUiThread {

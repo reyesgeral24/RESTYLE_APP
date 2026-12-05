@@ -24,6 +24,7 @@ class  MarketplaceActivity : AppCompatActivity() {
     private lateinit var searchEditText: EditText
     private lateinit var categoryButtons: Map<String, Button>
 
+    // Set up the product grid, search box, category buttons, and navigation.
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_marketplace)
@@ -134,6 +135,7 @@ class  MarketplaceActivity : AppCompatActivity() {
         updateCategoryButtons()
     }
 
+    // Refresh the marketplace when the user returns to this screen.
     override fun onResume() {
         super.onResume()
 
@@ -147,10 +149,12 @@ class  MarketplaceActivity : AppCompatActivity() {
         }
     }
 
+    // Return the current list of products available for browsing.
     private fun getAllProducts(): List<ClothingItem> {
-        return MarketplaceListings.sampleProducts + remoteProducts
+        return (remoteProducts + MarketplaceListings.sampleProducts).distinctBy { it.id }
     }
 
+    // Keep items that match the selected category and search text, then update the grid.
     private fun applyFilters() {
         val query =
             searchEditText.text.toString().trim()
@@ -174,6 +178,7 @@ class  MarketplaceActivity : AppCompatActivity() {
         adapter.updateItems(filtered)
     }
 
+    // Highlight the selected category.
     private fun updateCategoryButtons() {
         categoryButtons.forEach { (category, button) ->
 
@@ -190,12 +195,14 @@ class  MarketplaceActivity : AppCompatActivity() {
         }
     }
 
+    // Send the selected item's details to the screen that shows it.
     private fun openProductDetails(item: ClothingItem) {
         val intent = Intent(
             this,
             ProductDetailsActivity::class.java
         )
 
+        // Pass the selected listing fields to the detail screen as Intent extras.
         intent.putExtra("id", item.id)
         intent.putExtra("sellerUid", item.sellerUid)
         intent.putExtra("image", item.image)

@@ -13,6 +13,7 @@ class ClothingAdapter(
     private val onItemClick: (ClothingItem) -> Unit
 ) : RecyclerView.Adapter<ClothingAdapter.ClothingViewHolder>() {
 
+    // Keep references to the views used by a reusable product card.
     class ClothingViewHolder(view: View) :
         RecyclerView.ViewHolder(view) {
 
@@ -29,6 +30,7 @@ class ClothingAdapter(
             view.findViewById(R.id.productSize)
     }
 
+    // Inflate a product card when the RecyclerView needs another row.
     override fun onCreateViewHolder(
         parent: ViewGroup,
         viewType: Int
@@ -40,6 +42,7 @@ class ClothingAdapter(
         return ClothingViewHolder(view)
     }
 
+    // Fill the card with the current listing and connect its click actions.
     override fun onBindViewHolder(
         holder: ClothingViewHolder,
         position: Int
@@ -56,10 +59,12 @@ class ClothingAdapter(
         }
     }
 
+    // Tell the RecyclerView how many listings to display.
     override fun getItemCount(): Int {
         return items.size
     }
 
+    // Replace the displayed listings and refresh the RecyclerView.
     fun updateItems(newItems: List<ClothingItem>) {
         items = newItems
         notifyDataSetChanged()

@@ -1,6 +1,7 @@
 
 package com.example.mobileproject
 
+// Represent the listing details shared by the marketplace and product screens.
 data class ClothingItem(
     val id: String,
     val name: String,

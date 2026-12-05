@@ -32,10 +32,10 @@
                 android:id="@+id/tvName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="NEXT FIND"
+                android:fontFamily="serif"
+                android:text="@string/app_name"
                 android:textColor="#29251F"
                 android:textSize="32sp"
-                android:textStyle="bold"
                 android:letterSpacing="0.12"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="80dp" />
@@ -45,7 +45,7 @@
                 android:id="@+id/tvTagline"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="PRE-LOVED, RE-DISCOVERED"
+                android:text="@string/brand_tagline"
                 android:textColor="#A17C3D"
                 android:textSize="11sp"
                 android:letterSpacing="0.08"
@@ -58,7 +58,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:background="#ECE5D4"
+                android:background="#EEE6D6"
                 android:padding="20dp"
                 android:layout_marginTop="40dp">
 
@@ -168,7 +168,7 @@
                     android:textAllCaps="false"
                     android:textColor="#29251F"
                     android:textSize="14sp"
-                    android:backgroundTint="#BDA36B"
+                    android:backgroundTint="#B89B5E"
                     android:layout_marginTop="24dp"
                     app:cornerRadius="28dp" />
 

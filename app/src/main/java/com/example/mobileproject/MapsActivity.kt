@@ -1,7 +1,9 @@
-
 package com.example.mobileproject
 
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.Lifecycle
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import android.os.Bundle
 import androidx.activity.enableEdgeToEdge
 import android.location.Geocoder
@@ -22,6 +24,7 @@ import com.google.android.gms.maps.SupportMapFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MarkerOptions
 import com.example.mobileproject.databinding.ActivityMapsBinding
+import com.google.android.gms.maps.model.CameraPosition
 
 class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
 
@@ -32,12 +35,67 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
     private lateinit var fusedLocationClient: FusedLocationProviderClient
     private val locationPermissionCode = 100
 
+    //Firestore database connection
+    private val database = FirebaseFirestore.getInstance()
+    private var listingListener: ListenerRegistration? = null
+
+    //preserving map state during device rotation
+    private var savedCameraPosition: CameraPosition? = null
+    private var savedCity: String? = null
+
+    //coordinates of supported cities
+    private val cityLocations = mapOf(
+        "Oshawa" to LatLng(43.8971, -78.8658),
+        "Whitby" to LatLng(43.8975, -78.9429),
+        "Ajax" to LatLng(43.8509, -79.0204),
+        "Pickering" to LatLng(43.8384, -79.0867),
+        "Toronto" to LatLng(43.6532, -79.3832)
+    )
+
+    //saving the map state before activity recreation
+    override fun onSaveInstanceState(outState: Bundle) {
+
+        outState.putString(
+            "savedCity",
+            binding.etCity.text.toString()
+        )
+
+        if (::mMap.isInitialized) {
+            outState.putParcelable(
+                "savedCameraPosition",
+                mMap.cameraPosition
+            )
+        } else {
+            outState.putParcelable(
+                "savedCameraPosition",
+                savedCameraPosition
+            )
+        }
+
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 
         binding = ActivityMapsBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        //restoring the previous activity state
+        savedCity = savedInstanceState?.getString("savedCity")
+
+        @Suppress("DEPRECATION")
+        savedCameraPosition =
+            savedInstanceState?.getParcelable<CameraPosition>(
+                "savedCameraPosition"
+            )
+
+        if (savedCity != null) {
+            binding.etCity.setText(savedCity)
+        }
+
+        binding.tvListingCount.text = "Loading listings..."
 
         //initializing the fused location provider
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(this)
@@ -85,10 +143,23 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         }
     }
 
-    // Implementing bottom navigation bar functionality
+    //connecting to Firestore when the activity becomes visible
+    override fun onStart() {
+        super.onStart()
+        if (::mMap.isInitialized) {
+            observeListings()
+        }
+    }
 
+    //removing the listener when the activity is no longer visible
+    override fun onStop() {
+        listingListener?.remove()
+        listingListener = null
+        super.onStop()
+    }
 
     //function to check if the user has granted their location permission
+    // Check location permission before requesting the device's position.
     private fun checkLocationPermission() {
         if (ActivityCompat.checkSelfPermission(
                 this, Manifest.permission.ACCESS_FINE_LOCATION
@@ -146,7 +217,7 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
             return
         }
 
-        //retrieving the device's last known location
+        // Fused location can use GPS and network signals to estimate the device position.
         fusedLocationClient.lastLocation.addOnSuccessListener { location ->
 
             if (location != null && !isFinishing && !isDestroyed) {
@@ -271,48 +342,90 @@ class MapsActivity : AppCompatActivity(), OnMapReadyCallback {
         }.start()
     }
 
+    //retrieving clothing listings from Firestore
+    private fun observeListings() {
+        if (!::mMap.isInitialized || listingListener != null) {
+            return
+        }
+
+        listingListener = database.collection("clothing")
+            .addSnapshotListener { snapshot, error ->
+                if (isFinishing || isDestroyed || listingListener == null) {
+                    return@addSnapshotListener
+                }
+
+                if (error != null || snapshot == null) {
+                    binding.tvListingCount.text = "Unable to retrieve listings"
+                    Toast.makeText(this, "Unable to retrieve listings", Toast.LENGTH_SHORT).show()
+                    return@addSnapshotListener
+                }
+
+                //grouping listings according to their city
+                val cityCounts = snapshot.documents
+                    .filterNot { it.getBoolean("removed") == true }
+                    .mapNotNull { it.get("city") as? String }
+                    .filter { it in cityLocations }
+                    .groupingBy { it }
+                    .eachCount()
+
+                //removing previous markers
+                mMap.clear()
+
+                //adding updated markers for each city
+                cityLocations.forEach { (city, position) ->
+                    val count = cityCounts[city] ?: 0
+                    mMap.addMarker(
+                        MarkerOptions()
+                            .position(position)
+                            .title(city)
+                            .snippet("$count listings available")
+                    )
+                }
+
+                val totalListings = cityCounts.values.sum()
+                val totalCities = cityCounts.size
+                binding.tvListingCount.text =
+                    "$totalListings listings across $totalCities cities"
+            }
+    }
+
     //manipulating the map once it is available
     override fun onMapReady(googleMap: GoogleMap) {
+
         mMap = googleMap
 
-        //adding markers throughout gta and move the camera
-        val oshawa = LatLng(43.8971, -78.8658)
-        val whitby = LatLng(43.8975, -78.9429)
-        val ajax = LatLng(43.8509, -79.0204)
-        val pickering = LatLng(43.8384, -79.0867)
-        val toronto = LatLng(43.6532, -79.3832)
+        //restoring the previous camera position
+        val previousPosition = savedCameraPosition
 
-        mMap.moveCamera(
-            CameraUpdateFactory.newLatLngZoom(pickering, 9.5f)
-        )
+        if (previousPosition != null) {
 
-        //temporary markers for each city
-        mMap.addMarker(
-            MarkerOptions().position(oshawa)
-                .title("Oshawa").snippet("5 listings available")
-        )
+            mMap.moveCamera(
+                CameraUpdateFactory.newCameraPosition(
+                    previousPosition
+                )
+            )
 
-        mMap.addMarker(
-            MarkerOptions().position(whitby)
-                .title("Whitby").snippet("8 listings available")
-        )
+        } else {
 
-        mMap.addMarker(
-            MarkerOptions().position(ajax)
-                .title("Ajax").snippet("13 listings available")
-        )
+            //setting the default camera position
+            val pickering = LatLng(43.8384, -79.0867)
 
-        mMap.addMarker(
-            MarkerOptions().position(pickering)
-                .title("Pickering").snippet("21 listings available")
-        )
+            mMap.moveCamera(
+                CameraUpdateFactory.newLatLngZoom(
+                    pickering, 9.5f
+                )
+            )
 
-        mMap.addMarker(
-            MarkerOptions().position(toronto)
-                .title("Toronto").snippet("52 listings available")
-        )
+            //retrieving the user's current location
+            checkLocationPermission()
+        }
 
-        //checking location permissions when the map opens
-        checkLocationPermission()
+        //retrieving listings when the activity is visible
+        if (lifecycle.currentState.isAtLeast(
+                androidx.lifecycle.Lifecycle.State.STARTED
+            )
+        ) {
+            observeListings()
+        }
     }
 }

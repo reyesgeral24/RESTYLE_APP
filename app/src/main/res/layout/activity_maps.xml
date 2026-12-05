@@ -9,7 +9,7 @@
     android:fitsSystemWindows="true"
     tools:context=".MapsActivity">
 
-    <!-- Next Find header -->
+    <!-- RESTYLE header -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -22,16 +22,16 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="NEXT FIND"
+            android:text="RESTYLE"
             android:textColor="#29251F"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.12"/>
+            android:textSize="27sp"
+            android:fontFamily="serif"
+            android:letterSpacing="0.10"/>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="PRE-LOVED, RE-DISCOVERED"
+            android:text="@string/brand_tagline"
             android:textColor="#9C7B3E"
             android:textSize="10sp"
             android:letterSpacing="0.08"/>
@@ -76,7 +76,7 @@
             android:inputType="textCapWords"
             android:singleLine="true"
             android:textColor="#29251F"
-            android:textColorHint="#83796B"
+            android:textColorHint="#655C4F"
             android:textSize="14sp"/>
 
         <Button
