@@ -1,4 +1,5 @@
 
+<!-- Main marketplace with search, category filters, and a product grid. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -78,6 +79,7 @@
             android:textSize="17sp"
             android:textStyle="bold"/>
 
+        <!-- Typing here updates the visible listings. -->
         <EditText
             android:id="@+id/searchEditText"
             android:layout_width="match_parent"
@@ -108,6 +110,7 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp">
 
+            <!-- Category buttons narrow the catalogue. -->
             <Button
                 android:id="@+id/filterAll"
                 android:layout_width="wrap_content"
@@ -192,6 +195,7 @@
         android:textSize="21sp"
         android:textStyle="bold"/>
 
+    <!-- Displays listing cards in a two-column grid. -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/clothingRecyclerView"
         android:layout_width="match_parent"

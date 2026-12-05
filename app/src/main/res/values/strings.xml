@@ -1,3 +1,4 @@
+<!-- Text shared by the app layouts and Kotlin code. -->
 <resources>
     <string name="app_name">RESTYLE</string>
     <string name="title_activity_maps">MapsActivity</string>

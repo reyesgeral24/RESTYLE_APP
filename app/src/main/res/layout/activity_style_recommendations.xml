@@ -1,4 +1,5 @@
 
+<!-- Style This Item screen with suggested pieces from the catalogue. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -27,6 +28,7 @@
         android:textStyle="bold"
         android:letterSpacing="0.08"/>
 
+    <!-- Names the item the suggestions are based on. -->
     <TextView
         android:id="@+id/selectedProductText"
         android:layout_width="match_parent"
@@ -47,6 +49,7 @@
         android:textSize="20sp"
         android:textStyle="bold"/>
 
+    <!-- Shows matching listings in a grid. -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/recommendationsRecyclerView"
         android:layout_width="match_parent"

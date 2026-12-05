@@ -1,4 +1,5 @@
 
+<!-- Saved screen with a grid of favourite listings. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -45,6 +46,7 @@
         android:textSize="17sp"
         android:textStyle="bold"/>
 
+    <!-- Shown when the account has no saved items. -->
     <TextView
         android:id="@+id/savedEmptyText"
         android:layout_width="match_parent"
@@ -55,6 +57,7 @@
         android:textColor="#655C4F"
         android:textSize="15sp"/>
 
+    <!-- Displays the items saved by the current user. -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/savedRecyclerView"
         android:layout_width="match_parent"

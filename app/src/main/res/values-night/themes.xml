@@ -1,3 +1,4 @@
+<!-- Theme resources for night mode. -->
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
     <style name="Base.Theme.MobileProject" parent="Theme.Material3.DayNight.NoActionBar">

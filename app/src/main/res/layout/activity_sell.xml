@@ -1,4 +1,5 @@
 
+<!-- Sell form for listing details, media preview, and publishing. -->
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -48,6 +49,7 @@
             android:textStyle="bold"
             android:textSize="17sp"/>
 
+        <!-- Fields for the item and seller details. -->
         <EditText
             android:id="@+id/sellName"
             android:layout_width="match_parent"
@@ -106,6 +108,8 @@
             android:textColor="#655C4F"
             android:textSize="13sp"
             android:textStyle="bold" />
+
+        <!-- Drop-downs for category, condition, style, and city. -->
         <Spinner
             android:id="@+id/sellCategory"
             android:layout_width="match_parent"
@@ -189,6 +193,7 @@
             android:layout_marginTop="12dp"
             android:orientation="horizontal">
 
+            <!-- Choose a photo or video from the device. -->
             <Button
                 android:id="@+id/sellChoosePhoto"
                 android:layout_width="0dp"
@@ -215,6 +220,8 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="horizontal">
+
+            <!-- Open the camera to take a photo or record a clip. -->
             <Button
                 android:id="@+id/sellTakePhoto"
                 android:layout_width="0dp"
@@ -235,6 +242,8 @@
                 android:backgroundTint="#EEE6D6"
                 android:textColor="#29251F" />
         </LinearLayout>
+
+        <!-- Show the selected photo and let the seller remove it. -->
         <ImageView
             android:id="@+id/sellPhotoPreview"
             android:layout_width="match_parent"
@@ -253,6 +262,7 @@
             android:textColor="#29251F"
             android:visibility="gone" />
 
+        <!-- Play the selected video and its audio before publishing. -->
         <VideoView
             android:id="@+id/sellVideoPreview"
             android:layout_width="match_parent"
@@ -269,6 +279,8 @@
             android:visibility="gone"
                 android:backgroundTint="#EEE6D6"
                 android:textColor="#29251F" />
+
+        <!-- Starts validation and saves the listing when the form is ready. -->
         <Button
             android:id="@+id/publishItemButton"
             android:layout_width="match_parent"

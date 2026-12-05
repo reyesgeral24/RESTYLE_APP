@@ -1,4 +1,5 @@
 
+<!-- Checkout screen for submitting a purchase request. -->
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -48,6 +49,7 @@
             android:textSize="17sp"
             android:textStyle="bold"/>
 
+        <!-- CheckoutActivity fills in the order summary. -->
         <LinearLayout
             android:id="@+id/checkoutItemsContainer"
             android:layout_width="match_parent"
@@ -117,6 +119,7 @@
             android:textSize="17sp"
             android:textStyle="bold"/>
 
+        <!-- Contact details for the purchase request. -->
         <EditText
             android:id="@+id/checkoutBuyerName"
             android:layout_width="match_parent"
@@ -160,6 +163,7 @@
             android:textColor="#655C4F"
             android:textSize="13sp"/>
 
+        <!-- Submits the request after the form is validated. -->
         <Button
             android:id="@+id/checkoutConfirmButton"
             android:layout_width="match_parent"

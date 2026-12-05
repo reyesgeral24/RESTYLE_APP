@@ -1,3 +1,4 @@
+<!-- Account screen with listing management, saved items, and sign-out. -->
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -58,6 +59,7 @@
                 android:textSize="27sp"
                 android:textStyle="bold"/>
 
+            <!-- Displays the signed-in account's profile information. -->
             <TextView
                 android:id="@+id/profileName"
                 android:layout_width="match_parent"
@@ -150,6 +152,7 @@
             android:textSize="17sp"
             android:textStyle="bold"/>
 
+        <!-- Opens the seller's listings for editing or removal. -->
         <TextView
             android:id="@+id/profileMyListings"
             android:layout_width="match_parent"

@@ -1,3 +1,4 @@
+<!-- Listing details with media, seller information, and purchase actions. -->
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -56,6 +57,7 @@
             android:scaleType="centerInside"
             android:contentDescription="Product image" />
 
+        <!-- Shows the video player when the listing has a playable clip. -->
         <VideoView
             android:id="@+id/detailVideo"
             android:layout_width="match_parent"
@@ -74,6 +76,7 @@
             android:textColor="#FFFFFF"
             android:visibility="gone" />
 
+        <!-- Switches between the listing photo and video. -->
         <Button
             android:id="@+id/detailMediaPage"
             android:backgroundTint="#B89B5E"
@@ -160,6 +163,8 @@
         </LinearLayout>
 
         <!-- Styling Feature -->
+
+        <!-- Opens matching pieces in Style This Item. -->
         <LinearLayout
             android:id="@+id/styleButton"
             android:layout_width="match_parent"

@@ -1,4 +1,5 @@
 
+<!-- Shopping bag screen with a scrollable list and a checkout summary. -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
@@ -67,6 +68,7 @@
         android:layout_weight="1"
         android:fillViewport="true">
 
+        <!-- CartActivity adds the item rows and quantity controls here. -->
         <LinearLayout
             android:id="@+id/cartItemsContainer"
             android:layout_width="match_parent"
@@ -78,6 +80,7 @@
 
     </ScrollView>
 
+    <!-- Shows the subtotal and the button that opens checkout. -->
     <LinearLayout
         android:id="@+id/cartSummary"
         android:layout_width="match_parent"

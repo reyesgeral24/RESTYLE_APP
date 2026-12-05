@@ -1,3 +1,4 @@
+<!-- Background used by the Sell drop-down fields. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape>
